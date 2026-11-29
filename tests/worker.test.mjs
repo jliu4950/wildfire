@@ -270,7 +270,7 @@ test('no-JavaScript success displays the same receipt copy as the application pa
 });
 
 test('unpublished projects are excluded from project displays and direct applications', async () => {
-  const items = [{ slug: 'unpublished-example', initiator: 'bai', published: false }, { slug: 'b', initiator: 'bai', published: true }];
+  const items = [{ slug: 'unpublished-example', initiator: 'bai', published: false, roles: [] }, { slug: 'b', initiator: 'bai', published: true, roles: [] }];
   assert.deepEqual(publishedProjects(items).map((item) => item.slug), ['b']);
   assert.deepEqual(applicationProjects(items).map((item) => item.slug), ['b']);
   assert.deepEqual(initiatorProjects('bai', items).map((item) => item.slug), ['b']);

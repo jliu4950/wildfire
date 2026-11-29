@@ -26,8 +26,7 @@ const build = () => {
   if (result.status !== 0) throw new Error(result.stdout + result.stderr);
 };
 const read = (path) => readFile(`dist/${path}`, 'utf8');
-const checkParticipantTotals = async (page, data) => {
-  const expectedTotal = data.filter((project) => project.published).reduce((sum, project) => sum + (project.memberCount ?? 0), 0);
+const checkParticipantTotals = async (page, expectedTotal = site.participantCount) => {
   assert.equal(await page.locator('.community-members').count(), 2);
   assert.equal(await page.locator('#top .community-members svg').count(), 1);
   assert.equal(await page.locator('#projects .community-members svg').count(), 1);
@@ -74,11 +73,19 @@ try {
     }
     for (const path of ['/', '/apply', '/initiators/bai']) {
       await page.goto(`http://127.0.0.1:4322${path}`);
-      if (path === '/') await checkParticipantTotals(page, data);
+      if (path === '/') await checkParticipantTotals(page);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label} overflows ${path}`);
     }
     console.log(`PASS ${label}: cards/count/options/initiator and 390px layout`);
   }
+
+  for (const participantCount of [0, 37]) {
+    await writeFile(sitePath, JSON.stringify({ ...site, participantCount })); build();
+    await page.goto('/');
+    await checkParticipantTotals(page, participantCount);
+  }
+  await writeFile(sitePath, originalSite);
+  console.log('PASS site participants: both totals follow site data, including zero, independently of projects and roles');
 
   // Fresh processes import the edited JSON graph, avoiding the local server's module cache.
   const checkApplication = (project, role, expected, projectName) => {
@@ -142,7 +149,6 @@ try {
 
   // Build real pages from synthetic recruitment data, then exercise both JS and no-JS paths.
   const jsPage = await browser.newPage({ baseURL: 'http://127.0.0.1:4322', viewport: { width: 390, height: 844 } });
-  newProject.memberCount = 12;
   newProject.roles[0].filledCount = 5;
   newProject.roles[0].requiredCount = 4;
   await writeFile(projectPath, JSON.stringify(data)); build();
@@ -150,7 +156,7 @@ try {
   const recruitmentCard = page.locator('[data-project="synthetic-project"]');
   assert.equal(await recruitmentCard.locator('.status').textContent(), '已上线 · 已满员');
   assert.equal(await recruitmentCard.locator('.status').evaluate((element) => getComputedStyle(element).backgroundColor), 'rgb(92, 95, 84)');
-  await checkParticipantTotals(page, data);
+  await checkParticipantTotals(page);
   assert((await recruitmentCard.textContent()).includes('测试岗位（5/4）'));
   await recruitmentCard.screenshot({ path: 'artifacts/screenshots/recruitment-full-example.png' });
   for (const applicationPage of [page, jsPage]) {
@@ -175,11 +181,12 @@ try {
   await jsPage.locator('[type=submit]').click();
   assert.equal(await jsPage.locator('#form-error').textContent(), '这个项目已满员，请重新选择。');
   assert.equal(posts, 0);
-  console.log('PASS full project: overfilled counts, independent members, gray label, disabled option, preselection and API rejection');
+  console.log('PASS full project: overfilled roles, unchanged site participants, gray label, disabled option, preselection and API rejection');
 
   const allFull = data.map((project) => ({ ...project, roles: project.roles.map((role) => ({ ...role, filledCount: 4, requiredCount: 4 })) }));
   await writeFile(projectPath, JSON.stringify(allFull)); build();
   await page.goto('/');
+  await checkParticipantTotals(page);
   assert.equal(await page.locator('.project-card .status-full').count(), allFull.length);
   assert.deepEqual(await page.locator('.project-card .status').allTextContents(), allFull.map((project) => `${project.status} · 已满员`));
   for (const link of await page.getByRole('link', { name: '申请加入', exact: true }).all()) assert.equal(await link.getAttribute('href'), '/apply');
@@ -202,7 +209,7 @@ try {
   await jsPage.close();
   console.log('PASS reopened project: card, option, preselection and backend update together');
 
-  newProject.acceptingApplications = false;
+  newProject.published = false;
   await writeFile(projectPath, JSON.stringify(data)); build();
   assert(!(await read('apply/index.html')).includes('value="synthetic-project"'));
   assert(!existsSync('dist/projects/synthetic-project/index.html'));
@@ -221,8 +228,7 @@ try {
     [projectPath, projects.map((item, i) => i === 0 ? { ...item, initiator: '' } : item), '已发布项目必须有发起人'],
     [projectPath, projects.map((item, i) => i === 0 ? { ...item, initiator: 'missing-founder' } : item), '发起人不存在'],
     [projectPath, projects.map((item) => item.hasDetailPage ? { ...item, roles: item.roles.map(({ role }) => ({ role })) } : item), '详情页岗位需要说明'],
-    [projectPath, projects.map((item, i) => i === 0 ? { ...item, published: false, acceptingApplications: true } : item), '开放申请的项目必须发布'],
-    [projectPath, projects.map((item, i) => i === 0 ? { ...item, memberCount: -1 } : item), 'memberCount 必须为非负安全整数'],
+    ...[-1, 1.5, '21', null].map((participantCount) => [sitePath, { ...site, participantCount }, 'participantCount 必须为非负安全整数']),
     [projectPath, projects.map((item, i) => i === 0 ? { ...item, roles: item.roles.map((role) => ({ ...role, filledCount: '4' })) } : item), 'filledCount 必须为非负安全整数'],
     [projectPath, projects.map((item, i) => i === 0 ? { ...item, roles: item.roles.map((role) => ({ ...role, requiredCount: 1.5 })) } : item), 'requiredCount 必须为非负安全整数'],
     [sitePath, { ...site, founder: 'missing-founder' }, '站点发起人不存在'],

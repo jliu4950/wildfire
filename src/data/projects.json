@@ -47,9 +47,7 @@
         "requiredCount": 4
       }
     ],
-    "externalUrl": "",
-    "acceptingApplications": true,
-    "memberCount": 3
+    "externalUrl": ""
   },
   {
     "slug": "stadium",
@@ -93,8 +91,7 @@
         "filledCount": 0,
         "requiredCount": 4
       }
-    ],
-    "memberCount": 0
+    ]
   },
   {
     "slug": "taste",
@@ -142,9 +139,7 @@
         "requiredCount": 4
       }
     ],
-    "externalUrl": "",
-    "acceptingApplications": true,
-    "memberCount": 0
+    "externalUrl": ""
   },
   {
     "slug": "point",
@@ -187,9 +182,7 @@
         "requiredCount": 4
       }
     ],
-    "externalUrl": "",
-    "acceptingApplications": true,
-    "memberCount": 0
+    "externalUrl": ""
   },
   {
     "slug": "holdem-manager",
@@ -234,8 +227,6 @@
         "requiredCount": 4
       }
     ],
-    "externalUrl": "",
-    "acceptingApplications": true,
-    "memberCount": 0
+    "externalUrl": ""
   }
 ]

@@ -100,8 +100,6 @@ section { padding: var(--section-space) var(--gutter); scroll-margin-top: 20px; 
 .project-card .card-heading { flex-wrap: wrap; }
 .project-card .status-recruiting { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 700; }
 .project-card .status-full { background: var(--strong-line); color: var(--text); border-color: var(--strong-line); }
-.project-members { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--accent); font-size: 15px; font-weight: 700; }
-.project-members svg { flex-shrink: 0; }
 .project-link { color: var(--accent); font-weight: 700; text-decoration: none; }
 .card-facts { padding-top: 18px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 8px 12px; font-size: 14px; }
 .card-facts dd:last-of-type { display: flex; align-items: flex-start; }

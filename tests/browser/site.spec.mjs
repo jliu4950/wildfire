@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import projects from '../../src/data/projects.json' with { type: 'json' };
 import roles from '../../src/data/roles.json' with { type: 'json' };
+import site from '../../src/data/site.json' with { type: 'json' };
 
 const routes = ['/', '/projects/stadium', '/initiators/ma', '/projects/point', '/projects/wildfire', '/projects/holdem-manager', '/projects/taste', '/initiators/bai', '/apply', '/terms'];
 const pdf = { name: 'resume.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF') };
@@ -121,7 +122,7 @@ test('second initiator and project follow data order without changing the site f
 
 test('homepage participant totals, icons and project cards follow data at narrow widths', async ({ page }) => {
   const published = projects.filter((project) => project.published);
-  const expectedTotal = published.reduce((sum, project) => sum + (project.memberCount ?? 0), 0);
+  const expectedTotal = site.participantCount;
   const roleNames = Object.fromEntries(roles.map(({ id, name }) => [id, name]));
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
